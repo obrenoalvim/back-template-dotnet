@@ -5,11 +5,6 @@ using Xunit;
 
 namespace BackTemplate.Tests.TestFixtures;
 
-/// <summary>
-/// Sobe um Postgres real via Testcontainers pros testes. De propósito não usa o
-/// provider InMemory do EF Core: InMemory não gera SQL de verdade, então não dá
-/// pra contar query nele - o guarda de N+1 depende de um banco real.
-/// </summary>
 public class PostgresFixture : IAsyncLifetime
 {
     private readonly PostgreSqlContainer _container = new PostgreSqlBuilder("postgres:16-alpine")

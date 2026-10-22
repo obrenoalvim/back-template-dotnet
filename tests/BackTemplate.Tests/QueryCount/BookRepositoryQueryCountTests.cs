@@ -6,11 +6,6 @@ using Xunit;
 
 namespace BackTemplate.Tests.QueryCount;
 
-/// <summary>
-/// Guarda contra N+1: GetAllWithAuthorsAsync deve continuar rodando 1 query,
-/// não importa quantos livros existam. Se alguém remover o .Include() do
-/// BookRepository, esse teste fica vermelho no CI antes de virar problema em produção.
-/// </summary>
 [Collection(nameof(PostgresCollection))]
 public class BookRepositoryQueryCountTests(PostgresFixture fixture)
 {

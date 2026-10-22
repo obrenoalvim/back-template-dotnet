@@ -6,10 +6,6 @@ using Xunit;
 
 namespace BackTemplate.Tests.Integration;
 
-/// <summary>
-/// Bate na API pelo pipeline HTTP de verdade (roteamento, model binding,
-/// autenticação, rate limiting) em vez de chamar o service direto.
-/// </summary>
 [Collection(nameof(PostgresCollection))]
 public class AuthEndpointsTests(PostgresFixture fixture) : IAsyncLifetime
 {

@@ -18,12 +18,6 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddControllers();
 builder.Services.AddOpenApi();
 
-// A connection string e as opções de Jwt são lidas de dentro dos delegates de
-// configuração (via IConfiguration/IOptions resolvidos pelo DI), não numa
-// variável local capturada aqui em cima. WebApplicationFactory (testes de
-// integração) só injeta os valores de teste depois que esse arquivo já rodou
-// até aqui - uma leitura eager de builder.Configuration nesse ponto captura
-// sempre o appsettings.json de produção, ignorando qualquer override de teste.
 static string GetConnectionString(IConfiguration configuration) =>
     configuration.GetConnectionString("Default")
         ?? throw new InvalidOperationException("Missing ConnectionStrings:Default");
@@ -58,8 +52,6 @@ builder.Services.AddOptions<JwtBearerOptions>(JwtBearerDefaults.AuthenticationSc
 
 builder.Services.AddAuthorization();
 
-// Trava tentativas de login/registro: 10 requisições por minuto por IP.
-// Objetivo é dificultar brute force, não é rate limit de produto (ajuste pro seu caso).
 builder.Services.AddRateLimiter(options =>
 {
     options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;

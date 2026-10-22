@@ -7,12 +7,6 @@ using Microsoft.Extensions.DependencyInjection;
 
 namespace BackTemplate.Tests.Integration;
 
-/// <summary>
-/// Sobe a API inteira (pipeline HTTP real, DI real) contra o Postgres do
-/// PostgresFixture. Ambiente "Testing" pra Program.cs pular a migration
-/// automática - o schema é criado aqui via EnsureCreated, igual ao resto
-/// dos testes.
-/// </summary>
 public class ApiWebApplicationFactory(string connectionString) : WebApplicationFactory<Program>
 {
     protected override void ConfigureWebHost(IWebHostBuilder builder)

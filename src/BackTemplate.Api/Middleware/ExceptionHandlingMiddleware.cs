@@ -3,10 +3,6 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace BackTemplate.Api.Middleware;
 
-/// <summary>
-/// Converte exceções não tratadas em ProblemDetails (RFC 7807) em vez de vazar
-/// stack trace pro cliente. Loga a exceção completa; devolve só o essencial.
-/// </summary>
 public class ExceptionHandlingMiddleware(RequestDelegate next, ILogger<ExceptionHandlingMiddleware> logger)
 {
     public async Task InvokeAsync(HttpContext context)
