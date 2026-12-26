@@ -1,4 +1,5 @@
 using BackTemplate.Api.Auth;
+using BackTemplate.Api.Data.Entities;
 using BackTemplate.Api.Repositories;
 using BackTemplate.Tests.TestFixtures;
 using Microsoft.Extensions.Options;
@@ -46,6 +47,18 @@ public class AuthServiceTests(PostgresFixture fixture)
 
         await Assert.ThrowsAsync<EmailAlreadyRegisteredException>(
             () => service.RegisterAsync(new RegisterRequest(email, "second-password-456")));
+    }
+
+    [Fact]
+    public async Task AddAsync_reports_the_duplicate_when_two_registrations_race()
+    {
+        var email = $"{Guid.NewGuid()}@example.com";
+        await using var first = fixture.CreateContext();
+        await using var second = fixture.CreateContext();
+        await new UserRepository(first).AddAsync(new User { Email = email, PasswordHash = "hash" });
+
+        await Assert.ThrowsAsync<EmailAlreadyRegisteredException>(
+            () => new UserRepository(second).AddAsync(new User { Email = email, PasswordHash = "hash" }));
     }
 
     [Fact]
