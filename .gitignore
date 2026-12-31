@@ -21,3 +21,4 @@ Thumbs.db
 
 ## Local env overrides
 .env
+TODO*.md
