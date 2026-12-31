@@ -1,7 +1,9 @@
 using System.Net;
 using System.Net.Http.Json;
 using BackTemplate.Api.Auth;
+using BackTemplate.Api.Data.Entities;
 using BackTemplate.Tests.TestFixtures;
+using Microsoft.EntityFrameworkCore;
 using Xunit;
 
 namespace BackTemplate.Tests.Integration;
@@ -53,6 +55,18 @@ public class AuthEndpointsTests(PostgresFixture fixture) : IAsyncLifetime
         Assert.Equal(HttpStatusCode.Conflict, response.StatusCode);
     }
 
+    [Theory]
+    [InlineData("not-an-email", "correct-horse-battery-staple")]
+    [InlineData("", "correct-horse-battery-staple")]
+    [InlineData("someone@example.com", "")]
+    [InlineData("someone@example.com", "short")]
+    public async Task Register_with_invalid_data_returns_400(string email, string password)
+    {
+        var response = await _client.PostAsJsonAsync("/api/auth/register", new RegisterRequest(email, password));
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+    }
+
     [Fact]
     public async Task Books_without_token_returns_401()
     {
@@ -69,10 +83,22 @@ public class AuthEndpointsTests(PostgresFixture fixture) : IAsyncLifetime
             new RegisterRequest(email, "correct-horse-battery-staple"));
         var auth = await registerResponse.Content.ReadFromJsonAsync<AuthResponse>();
 
+        var title = $"Book {Guid.NewGuid()}";
+        await using (var context = fixture.CreateContext())
+        {
+            context.Books.Add(new Book { Title = title, Author = new Author { Name = "Some Author" } });
+            await context.SaveChangesAsync();
+        }
+
         _client.DefaultRequestHeaders.Authorization = new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", auth!.Token);
         var response = await _client.GetAsync("/api/books");
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        var books = await response.Content.ReadFromJsonAsync<List<Book>>();
+        Assert.Equal("Some Author", Assert.Single(books!, b => b.Title == title).Author.Name);
+
+        await using var cleanup = fixture.CreateContext();
+        await cleanup.Books.Where(b => b.Title == title).ExecuteDeleteAsync();
     }
 
     [Fact]
