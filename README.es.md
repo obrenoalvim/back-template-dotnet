@@ -17,6 +17,8 @@ C#/.NET 10, EF Core y Postgres. Clónalo y empieza a construir la API de verdad.
 
 [Qué incluye](#qué-incluye) · [Ejecución local](#ejecución-local) · [Pruebas](#pruebas) · [Configuración](#configuración) · [Familia de templates](#la-familia-de-templates) · [Preguntas frecuentes](#preguntas-frecuentes)
 
+<img src=".github/social-preview.png" alt="back-template-dotnet: ASP.NET Core starter, ready to build on." width="860">
+
 </div>
 
 ---
